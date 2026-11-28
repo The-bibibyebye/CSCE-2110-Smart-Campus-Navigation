@@ -1,8 +1,7 @@
 // Initial implementation by: Deepsan Shrestha
 // Facility integration by: Member A
 // Department integration and loading validation by: Member C
-// Purpose: Load campus data and coordinate the Milestone 1 menu.
-
+// Purpose: Load campus data and coordinate the Final project menu.
 #include <iostream>
 #include <string>
 #include <sstream>
@@ -189,7 +188,7 @@ void loadFacilities(HashTable& facilities, const vector<string>& buildings,
 
 } // namespace
 
-// Coordinate ordered loading and the Milestone 1 menu.
+// Coordinate ordered loading and the Final project menu.
 int main(int argc, char* argv[]) {
     const string dataDirectory = argc > 1 ? argv[1] : "data";
     CampusGraph campus;
@@ -211,14 +210,22 @@ int main(int argc, char* argv[]) {
         cout << "\n===== SMART CAMPUS NAVIGATION MENU =====\n";
         cout << "1. View all facilities\n";
         cout << "2. Search facility by ID\n";
-        cout << "3. View campus graph\n";
-        cout << "4. Display graph counts and degrees\n";
-        cout << "5. Find reachable buildings (BFS)\n";
-        cout << "6. Add department\n";
-        cout << "7. Search department\n";
-        cout << "8. Display department hierarchy\n";
-        cout << "9. Run preorder traversal\n";
-        cout << "10. Exit\n";
+        cout << "3. Search facility by name\n";
+        cout << "4. Search facility by category\n";
+        cout << "5. View campus graph\n";
+        cout << "6. Display graph counts and degrees\n";
+        cout << "7. Find reachable buildings (BFS)\n";
+        cout << "8. Find shortest path (BFS)\n";
+        cout << "9. Add department\n";
+        cout << "10. Search department\n";
+        cout << "11. Display department hierarchy\n";
+        cout << "12. Run preorder traversal\n";
+        cout << "13. Run postorder traversal\n";
+        cout << "14. Run level-order traversal\n";
+        cout << "15. Department statistics\n";
+        cout << "16. Facility category report\n";
+        cout << "17. Graph connectivity report\n";
+        cout << "18. Exit\n";
         cout << "0. Exit (alias)\n";
         cout << "Enter your choice: ";
 
@@ -234,7 +241,7 @@ int main(int argc, char* argv[]) {
 
         // Reject blank input, letters, and trailing characters.
         if (!(menuInput >> parsedChoice) || (menuInput >> extra)) {
-            cout << "Invalid input. Enter 1 through 10, or 0 to exit.\n";
+            cout << "Invalid input. Enter 1 through 18, or 0 to exit.\n";
             continue;
         }
 
@@ -266,13 +273,13 @@ int main(int argc, char* argv[]) {
                 cout << "Facility not found: " << facilityId << '\n';
             }
         }
-        else if (choice == 3) {
+        else if (choice == 5) {
             campus.displayGraph();
         }
-        else if (choice == 4) {
+        else if (choice == 6) {
             campus.displayStatistics();
         }
-        else if (choice == 5) {
+        else if (choice == 7) {
             string startingBuilding;
 
             cout << "Enter the starting building: ";
@@ -289,10 +296,40 @@ int main(int argc, char* argv[]) {
                 campus.displayReachable(trimField(startingBuilding));
             }
         }
-        else if (choice == 6) {
+        else if (choice == 8) {
+            string startingBuilding;
+            string destinationBuilding;
+
+            cout << "Enter the starting building: ";
+
+            if (!getline(cin, startingBuilding)) {
+                break;
+            }
+
+            if (trimField(startingBuilding).empty()) {
+                cout << "Error: Building name cannot be blank.\n";
+                continue;
+            }
+
+            cout << "Enter the destination building: ";
+
+            if (!getline(cin, destinationBuilding)) {
+                break;
+            }
+
+            if (trimField(destinationBuilding).empty()) {
+                cout << "Error: Building name cannot be blank.\n";
+                continue;
+            }
+
+            campus.displayShortestPath(
+                trimField(startingBuilding),
+                trimField(destinationBuilding));
+        }
+        else if (choice == 9) {
             departments.promptAdd(cin, cout);
         }
-        else if (choice == 7) {
+        else if (choice == 10) {
             string name;
 
             cout << "Enter department name: ";
@@ -303,20 +340,26 @@ int main(int argc, char* argv[]) {
 
             departments.displayDepartment(name, cout);
         }
-        else if (choice == 8) {
+        else if (choice == 11) {
             departments.displayHierarchy(cout);
         }
-        else if (choice == 9) {
+        else if (choice == 12) {
             departments.displayPreorder(cout);
         }
-        else if (choice == 10 || choice == 0) {
+        
+        else if (choice == 17) {
+            campus.displayConnectivityReport();
+        }
+        else if (choice == 18 || choice == 0) {
             cout << "Exiting the program.\n";
         }
+
         else {
             cout << "Invalid choice. Please try again.\n";
         }
 
-    } while (choice != 10 && choice != 0);
+
+    } while (choice != 18 && choice != 0);
 
     return 0;
 }
