@@ -6,6 +6,7 @@
 #include <cctype>
 #include <iostream>
 #include <queue>
+#include <algorithm>
 
 //trims spaces and line breaks
 std::string trim(const std::string& name) {
@@ -164,7 +165,7 @@ void CampusGraph::displayReachable(const std::string& startingBuilding) const{
 
     //Runs if the starting building doesn't exist in the graph
     if (startIndex== -1){
-        std::cout<< "Building not found.\n";
+        std::cout << "Building not found: " << startingBuilding << "\n";
         return;
     }
 
@@ -203,4 +204,151 @@ void CampusGraph::displayReachable(const std::string& startingBuilding) const{
     }
 
     std::cout<<"\nReachable buildings: "<< reachableCount << " out of "<< buildings.size() << "\n"; // Displays the total reachable buildings
+}
+
+// Finds and displays the shortest path between two buildings using BFS
+void CampusGraph::displayShortestPath(const std::string& startingBuilding, const std::string& destinationBuilding) const {
+    int startIndex = findBuildingIndex(startingBuilding);
+    int destIndex = findBuildingIndex(destinationBuilding);
+
+    // Checks whether the starting building exists
+    if (startIndex == -1) {
+        std::cout << "Building not found: " << startingBuilding << "\n";
+        return;
+    }
+
+    // Checks whether the destination building exists
+    if (destIndex == -1) {
+        std::cout << "Building not found: " << destinationBuilding << "\n";
+        return;
+    }
+
+    //initializes the queue for BFS, visited vector, and parent vector to reconstruct the path
+    std::queue<int> q;
+    std::vector<bool> visited(buildings.size(), false);
+    std::vector<int> parent(buildings.size(), -1);
+
+    visited[startIndex] = true;
+    q.push(startIndex);
+
+    while (!q.empty()) {
+        int current = q.front();
+        q.pop();
+
+        if (current == destIndex) {
+            break; // Destination found
+        }
+
+        for (int neighbor : adjacencyList[current]) {
+            if (!visited[neighbor]) {
+                visited[neighbor] = true;
+                parent[neighbor] = current; // Track the path
+                q.push(neighbor);
+            }
+        }
+    }
+
+    if (!visited[destIndex]) {
+        std::cout << "No path found between " << startingBuilding << " and " << destinationBuilding << ".\n";
+        return;
+    }
+
+    // Reconstruct the path
+    std::vector<int> path;
+    for (int current = destIndex; current != -1; current = parent[current]) {
+        path.push_back(current);
+    }
+    std::reverse(path.begin(), path.end());
+
+    // Display the shortest path
+    std::cout << "Shortest path:\n";
+    for (int index: path) {
+        std::cout << buildings[index]<<"\n";    
+        }
+    
+    //displays number of connections
+    std::cout << "Number of connections: " << path.size() - 1 << "\n";
+}
+
+//displays graph statistics including total buildings, connections, highest degree buildings, isolated buildings, and connected components
+void CampusGraph::displayConnectivityReport() const {
+    int totalBuildings = static_cast<int>(buildings.size());
+
+    std::cout << "\nGraph Connectivity Report\n";
+    std::cout << "Total buildings: " << totalBuildings << "\n";
+
+    //handles the case of an empty graph
+    if (totalBuildings == 0) {
+        std::cout << "Total connections: 0\n";
+        std::cout << "Campus is empty.\n";
+        std::cout << "Connected components: 0\n";
+        return;
+    }
+
+    int totalDegree = 0;
+    int highestDegree = 0;
+
+    // Calculates total degrees and highest degree
+    for (int i = 0; i < totalBuildings; i++) {
+        int degree = static_cast<int>(adjacencyList[i].size());
+        totalDegree += degree;
+
+        if (degree> highestDegree) {
+            highestDegree = degree;
+        }
+    }
+
+    std::cout<<"Total connections: "<< totalDegree / 2 << "\n"; // Each connection is counted twice in an undirected graph
+
+    //displays the building(s) with the highest degree
+    std::cout << "\nHighest degree buildings:\n";
+
+    for (int i = 0; i < totalBuildings; i++) {
+        if (static_cast<int>(adjacencyList[i].size()) == highestDegree) {
+            std::cout << buildings[i] << ": " << highestDegree << "\n";
+        }
+    }
+
+    //Displays  buildings without any connection
+    std::cout << "\nIsolated buildings:\n";
+    bool hasIsolated = false;
+    for (int i = 0; i < totalBuildings; i++) {
+        if (adjacencyList[i].empty()) {
+            std::cout << buildings[i] << "\n";
+            hasIsolated= true;
+        }
+    }
+    if (!hasIsolated) {
+        std::cout << "None.\n";
+    }
+
+    //Tracks visited  buildings and connected components
+    std::vector<bool> visited(buildings.size(), false);
+    int components = 0;
+
+    for (int i = 0; i < totalBuildings; i++) {
+        //starts a new BFS  for an univisited building
+        if (!visited[i]) {
+            components++;
+
+            std::queue<int> q;
+            visited[i] = true;
+            q.push(i);
+            
+
+            while (!q.empty()) {
+                int current = q.front();
+                q.pop();
+
+                for (int neighbor : adjacencyList[current]) {
+                    if (!visited[neighbor]) {
+                        visited[neighbor] = true;
+                        q.push(neighbor);
+                    }
+                }
+            }
+        }
+    }
+    // Displays the number of connected components
+    std::cout << "\nConnected components: " << components << "\n";
 }

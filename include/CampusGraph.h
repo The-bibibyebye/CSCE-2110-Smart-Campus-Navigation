@@ -22,6 +22,8 @@ class CampusGraph {
         void displayGraph() const; // Display the graph 
         void displayStatistics() const; // Display graph statistics
         void displayReachable(const std::string& startingBuilding) const; // Display reachable buildings from a given building
+        void displayShortestPath(const std::string& startingBuilding, const std::string& destinationBuilding) const; // Display the shortest path between two buildings using bfs
+        void displayConnectivityReport() const; // Display connectivity report of the graph
 };
 
 #endif
