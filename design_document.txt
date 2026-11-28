@@ -36,6 +36,40 @@ visited when enqueued. The start has distance zero and counts as
 reachable. Each undiscovered neighbor receives its parent's distance
 plus one. An isolated start reaches only itself.
 
+SHORTEST PATH (BFS)
+
+The shortest path algorithm uses BFS with a queue, visited flags,
+and a parent vector initialized to -1. Both starting and destination
+buildings are validated before traversal begins.
+
+Each newly discovered building records its parent and is marked visited
+when added to the queue. Once the destination is reached, the path is
+reconstructed by following parent indices backward and reversing the
+result. The number of connections equals the path size minus one.
+
+Neighbor insertion order determines which path is selected when multiple
+equally short paths exist. Identical starting and destination buildings
+produce zero connections. Unreachable destinations produce an error
+message.
+
+GRAPH CONNECTIVITY REPORT
+
+The connectivity report displays total buildings, total connections,
+highest-degree buildings, isolated buildings, and connected components.
+
+The algorithm first calculates the total and maximum degree, then
+identifies every building tied for the highest degree. Buildings with
+empty adjacency lists are identified as isolated.
+
+Connected components are counted by running BFS from each unvisited
+building. Each new BFS traversal represents a separate connected
+component. An isolated building counts as its own component.
+
+Both shortest path and connectivity report algorithms have O(V + E)
+time complexity and O(V) auxiliary space complexity, where V represents
+buildings and E represents connections. STL vectors and queues manage
+their memory automatically.
+
 DEPARTMENT TREE
 DepartmentTree is a general tree: every node has a name, a non-owning
 parent pointer, and a vector of owning child pointers. A node may have

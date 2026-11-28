@@ -161,3 +161,141 @@ Department preorder is Campus -> Child.
 Actual: All counts, warnings, facility output, search result,
 and preorder matched.
 Result: PASS
+
+
+==================================================
+Member B - Final Project Graph Tests
+Author: Deepsan Shrestha
+Environment: Windows PowerShell, g++
+Date: November 28, 2026
+==================================================
+
+Build command:
+g++ -std=c++17 -Iinclude main.cpp src/CampusGraph.cpp src/Hashtable.cpp src/DepartmentTree.cpp -o campus.exe
+
+Build result: PASS - Compiled successfully without reported errors.
+
+B1: Original data loading
+Input: .\campus.exe
+Expected: 7 buildings, 6 connections, 10 facilities, and 7 departments accepted with no rejected records.
+Actual: All four accepted counts matched, with zero rejected records.
+Result: PASS
+
+B2: Campus graph display
+Input: Option 5.
+Expected: All seven buildings displayed with neighbors in insertion order and Observatory having no connections.
+Actual: All buildings and connections displayed correctly.
+Result: PASS
+
+B3: Graph statistics
+Input: Option 6.
+Expected: 7 buildings, 6 connections, and degrees of 2, 3, 2, 1, 2, 2, and 0 in building insertion order.
+Actual: All counts and degrees matched.
+Result: PASS
+
+B4: BFS reachability
+Input: Option 7, Library.
+Expected: Library 0, Student Union 1, Business Building 1, Science Building 2, Gym 2, Engineering Building 3. Six of seven buildings reachable.
+Actual: All distances, traversal order, and reachable counts matched.
+Result: PASS
+
+B5: Shortest path between buildings
+Input: Option 8, Library, engineering building.
+Expected: Library -> Student Union -> Science Building -> Engineering Building, 3 connections.
+Actual: Correct path and connection count displayed. Lowercase destination accepted.
+Result: PASS
+
+B6: Unknown shortest path destination
+Input: Option 8, library, Engineering Buildings.
+Expected: Unknown destination error and return to menu.
+Actual: Building not found: Engineering Buildings.
+Result: PASS
+
+B7: Graph connectivity report
+Input: Option 17.
+Expected: 7 buildings, 6 connections, Student Union with highest degree 3, Observatory isolated, and 2 connected components.
+Actual: All expected results matched.
+Result: PASS
+
+B8: Equally short paths and reverse navigation
+Input: Option 8, Gym, Library.
+Expected: Gym -> Student Union -> Library, 2 connections.
+Actual: Correct path selected according to neighbor insertion order.
+Result: PASS
+
+B9: Same starting and destination building
+Input: Option 8, library, library.
+Expected: Library displayed with 0 connections.
+Actual: Library displayed with 0 connections.
+Result: PASS
+
+B10: Unreachable destination
+Input: Option 8, library, observatory.
+Expected: No path found message.
+Actual: No path found between library and observatory.
+Result: PASS
+
+B11: BFS from isolated building
+Input: Option 7, Observatory.
+Expected: Observatory at distance 0, 1 out of 7 buildings reachable.
+Actual: Matched expected results.
+Result: PASS
+
+B12: Unknown BFS starting building
+Input: Option 7, abcde.
+Expected: Building not found error and return to menu.
+Actual: Building not found: abcde.
+Result: PASS
+
+B13: Blank building name
+Input: Option 8, empty starting building.
+Expected: Blank building name error and return to menu.
+Actual: Error: Building name cannot be blank.
+Result: PASS
+
+B14: Invalid menu number
+Input: 99.
+Expected: Invalid choice message.
+Actual: Invalid choice. Please try again.
+Result: PASS
+
+B15: Invalid text input
+Input: abc.
+Expected: Invalid input message and return to menu.
+Actual: Invalid input. Enter 1 through 18, or 0 to exit.
+Result: PASS
+
+B16: Clean exit
+Input: Option 18.
+Expected: Exit message and successful program termination.
+Actual: Exiting the program. Returned to PowerShell.
+Result: PASS
+
+Summary:
+All 16 documented Final graph integration tests passed on Windows. The shortest path and connectivity report functions operated correctly through the integrated menu. Case-insensitive matching, whitespace handling, invalid input recovery, and disconnected graph behavior were verified.
+
+B17: Unknown shortest path starting building
+Input: Unknown Building, Library.
+Expected: Building not found error.
+Actual: Building not found: Unknown Building.
+Result: PASS
+
+B18: Empty graph connectivity report
+Input: Empty CampusGraph object.
+Expected: Zero buildings, zero connections, zero connected components, and an empty campus message.
+Actual: All expected results displayed.
+Result: PASS
+
+B19: Highest-degree ties
+Input: Three buildings connected in a triangle.
+Expected: Three buildings, three connections, all three buildings tied at degree 2, no isolated buildings, and one connected component.
+Actual: All expected results matched.
+Result: PASS
+
+B20: Custom shortest path tie
+Input: Buildings A, B, C, D with connections A-C, A-B, B-D, C-D inserted in that order. Find the shortest path from A to D.
+Expected: A -> C -> D, with 2 connections, following neighbor insertion order.
+Actual: A -> C -> D, with 2 connections.
+Result: PASS
+
+All standalone graph tests and documented Windows graph integration tests passed. Final CELL verification remains pending.

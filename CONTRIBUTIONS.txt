@@ -17,7 +17,7 @@ Contributions:
 
 Member B: Deepsan Shrestha
 
-Contributions:
+Milestone 1 Contributions:
 
 -Created and set up the GitHub repository for the group project.
 -Implemented the CampusGraph class using an adjacency list to represent the campus buildings and connections.
@@ -30,6 +30,20 @@ Contributions:
 -Added input validation to handle invalid menu choices, non-numeric input, and blank building names.
 -Tested graph functionality, BFS, disconnected buildings, and invalid inputs.
 -Used Git branches and pull requests to merge my code into the main branch.
+
+Final Project Contributions:
+-Implemented BFS shortest path using a queue, visited flags, and parent tracking.
+-Implemented path reconstruction and shortest path tie handling based on neighbor insertion order.
+-Implemented the graph connectivity report, including highest-degree buildings, isolated buildings, and connected components.
+-Updated the menu to match the Final project requirements.
+-Integrated graph menu options 5, 6, 7, 8, and 17.
+-Added standalone tests for shortest paths, disconnected graphs, empty graphs, and highest-degree ties.
+-Compiled and tested the integrated application on Windows.
+-Documented 20 successful test cases in test_results.txt.
+-Updated the design document with shortest path and connectivity algorithms, including time and space complexity.
+
+Final Individual Reflection:
+During this project, I learned how to implement an undirected graph and use BFS for both reachability and shortest path calculations. I reviewed my teammates' header files and shared main.cpp to ensure that my graph functions integrated without interfering with their implementations. One issue I encountered was a compilation error caused by a missing include directory, which I resolved by adding the -Iinclude compiler flag. Testing different graph configurations helped me understand how parent tracking, disconnected components, and neighbor insertion order affect the results. I also gained practical experience using Git branches, commits, and pull requests to collaborate with my teammates.
 
 Member C: Jordan Robinson
 
