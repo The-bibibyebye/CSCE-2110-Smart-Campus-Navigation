@@ -1,57 +1,81 @@
-Smart Campus Navigation — Milestone 1
+CSCE 2110 Project 2 - Smart Campus Navigation and Facility Analytics
 
-PURPOSE
-Load campus buildings, connections, facilities, and departments from
-text files. Support facility ID lookup, campus graph display, BFS
-reachability, and department hierarchy operations.
+The program loads campus data from four text files. Find facilities, explore
+walkways and shortest routes, browse the department tree, and run reports.
 
-BUILD ON CELL
-Run from the project root:
-g++ -std=c++11 -Wall -Wextra -pedantic -Iinclude main.cpp src/CampusGraph.cpp src/Hashtable.cpp src/DepartmentTree.cpp -o campus
+BUILD AND RUN ON UNT CELL
+From the project root, run:
+  g++ -std=c++11 -Wall -Wextra -pedantic -Iinclude src/*.cpp -o campus
+  ./campus
+  ./campus testdata/validation
 
-RUN
-Default instructor data:
-./campus
+The optional argument replaces the default data/ directory. The program loads
+buildings.txt, connections.txt, facilities.txt, and departments.txt in that order.
+Each load has a summary. Bad records also produce line-numbered warnings.
 
-Alternative data directory:
-./campus testdata/validation
+FINAL MENU
+  1. View all facilities
+  2. Search facility by ID
+  3. Search facility by name
+  4. Search facility by category
+  5. View campus graph
+  6. Display graph counts and degrees
+  7. Find reachable buildings (BFS)
+  8. Find shortest path (BFS)
+  9. Add department
+ 10. Search department
+ 11. Display department hierarchy
+ 12. Preorder traversal
+ 13. Postorder traversal
+ 14. Level-order traversal
+ 15. Department statistics
+ 16. Facility category report
+ 17. Graph connectivity report
+ 18. Exit
 
-The selected directory must contain:
-buildings.txt, connections.txt, facilities.txt, departments.txt
+Option 0 also exits, as specified in UI-7. Search names accept spaces and
+ignore capitalization and outer whitespace. Complete facility name matches
+take priority, with a substring search when there is no complete match. This
+preserves complete-name behavior from FAC-4 and supports the separate rubric's
+partial-search requirement. Category search takes a complete category name.
+Menu department additions are held in memory until exit.
 
-Files load in that order. Missing files produce errors and zero-count
-summaries; invalid records produce filename/line-number warnings.
+MODULES
+src/main.cpp        Coordinates file loading and the final menu.
+Facility, HashTable Store facilities and look up IDs in custom hash buckets.
+                    From h=0, update h=(31*h+ASCII(character)) mod capacity.
+                    Default capacity is 11. Separate chains grow as needed.
+CampusGraph         Stores buildings and undirected adjacency lists. BFS
+                    calculates reachability, shortest paths, and components.
+DepartmentTree      Owns a general tree and handles loading, insertion, search,
+                    hierarchy, traversals, and department statistics.
 
-MENU
-1. View facilities
-2. Search facility by ID
-3. View graph
-4. Display graph counts and degrees
-5. BFS reachability
-6. Add department
-7. Search department
-8. Display department hierarchy
-9. Preorder traversal
-10. Exit
-Option 0 also exits.
+include/ has headers, src/ has implementations, and data/ has the instructor
+files. testdata/ contains separate test fixtures. tests/ contains the automated
+integration runner and a standalone graph driver. Read design_document.txt for
+the data structure details and test_results.txt for observed results.
 
-Names accept spaces. Comparisons ignore capitalization and outer
-whitespace. Facility IDs are normalized to uppercase before hashing.
-Department additions are stored in memory only.
+FINAL CELL VERIFICATION
+Use your own UNT account. Off campus, connect to UNT's VPN first.
+Official guide:
+https://engineering.unt.edu/cse/students/resources/centralized-environment-linux-labs-cell-machines.html
 
-LAYOUT
-main.cpp                 Loading utilities and menu coordination
-include/                 Class and record declarations
-src/                     Hash table, graph, and tree implementations
-data/                    Original instructor input files
-testdata/                Separate validation and collision datasets
-tests/                   Source-level tests
-CONTRIBUTIONS.txt        Team contribution statements
-design_document.txt      Data structure design
-test_results.txt         Recorded test evidence
-.gitignore               Excludes compiled outputs and temporary files
+1. Transfer the ZIP to your CELL account (SFTP or scp) and extract it.
+2. From the extracted project directory, run the g++ command above.
+3. Run:
+     hostname
+     g++ --version
+     python3 tests/run_final.py ./campus
+     printf '8\nLibrary\nGym\n13\n14\n15\n16\n17\n18\n' | ./campus
+4. If Valgrind is installed, also run:
+     printf '9\nData Science\nCollege of Engineering\n13\n18\n' | valgrind --leak-check=full --error-exitcode=1 ./campus
+5. Record the actual CELL host, compiler version, and results in
+   test_results.txt for the final submission. Keep the executable out of Git
+   and the ZIP. Rebuild the ZIP after changing any submission file.
 
-TESTING
-The program was compiled and exercised on cell02-cse.
-See test_results.txt for inputs, expected results, and actual results.
-Do not include the compiled campus executable in the submission ZIP.
+DEMO
+Group options by module: facilities (1-4, 16), graph (5-8, 17), tree (9-15).
+Use Room 101 and Classroom for searches, Library to Gym for the route tie,
+and Observatory for an isolated building. Add Data Science under College of
+Engineering before demonstrating hierarchy, traversals, and statistics.
+Finish with an invalid input followed by a valid option, then Exit.

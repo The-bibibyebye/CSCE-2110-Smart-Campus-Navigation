@@ -1,0 +1,3 @@
+F003|Rejected|Unknown|LAB
+F001|Room|Alpha|Lab
+F002|Room Annex|Beta|lab

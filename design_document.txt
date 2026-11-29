@@ -1,100 +1,52 @@
-Smart Campus Navigation — Milestone 1 Design
+CSCE 2110 Project 2 - Final Design
 
-FACILITIES AND CUSTOM HASH TABLE
-Facility stores ID, name, building, and category. HashTable maintains
-a vector of buckets and a separate vector for facility display order.
-IDs are trimmed and normalized to uppercase before validation, hashing,
-storage, and lookup. Valid IDs are F followed by exactly three digits.
+Facility database and custom hash table
+Facility holds an ID, facility name, building name, and category. HashTable
+uses a vector of bucket chains for ID lookup and an insertion-order vector
+for listing, name and category searches, and reporting. IDs are trimmed,
+uppercased and validated before being stored or hashed. For each character in
+an ID, starting at h=0, the bucket formula is:
+  h = (31 * h + ASCII(character)) mod capacity
+The default capacity is 11. Separate chaining lets multiple IDs share a
+bucket without a fixed entry limit. One collision is counted when an accepted
+insertion finds its bucket already nonempty. Duplicate IDs are detected in
+their bucket before insertion and leave both counts and the original intact.
 
-The custom hash starts at h = 0 and processes each normalized character:
-h = (31 * h + ASCII(character)) % capacity
+Campus graph
+CampusGraph uses indexed building names and a parallel vector of neighbor
+lists. The representation grows with the input, keeps the order of accepted
+buildings and connections, and uses O(V+E) space. An undirected connection
+appears in both endpoint lists. Half the sum of degrees is the edge count.
+Queue-based BFS visits neighbors in insertion order and marks buildings when
+enqueued. Reachability records distance from the start. Shortest path records
+the parent of each discovered vertex, follows parents backward from the
+destination, and reverses the path. A path's edge count is its length minus
+one. BFS takes O(V+E) time and O(V) auxiliary space.
 
-The constructor defaults to capacity 11. Separate chaining stores a
-vector of facilities in each bucket. Chains grow dynamically, avoiding
-a fixed maximum number of facilities or a full-table rejection.
+Department tree
+DepartmentTree stores a root and each node owns its children through
+unique_ptr. Each node also holds a non-owning pointer to its parent. The
+first record needs parent NONE and subsequent records require an existing
+parent. Preorder emits a node before its children and drives the hierarchy
+display, which indents four spaces per level. Postorder emits a node after
+its child subtrees. Level-order uses a queue. Child vectors preserve sibling
+order. A queue holding each node's depth computes total departments, leaves,
+edge-based height, and maximum direct children. An empty tree has no height.
+The root and child owners release all nodes automatically.
 
-A collision is counted once for each successful insertion into an
-already nonempty bucket. A duplicate ID is rejected before the collision
-counter changes. ID lookup searches only the calculated bucket; it does
-not scan every facility or use a library hash container.
+Reports
+The facility category report groups folded category names in first accepted
+order, retains the display spelling and divides each count by total accepted
+facilities. It prints one decimal place and handles zero facilities before
+calculating percentages. Graph connectivity lists all maximum-degree ties,
+identifies degree-zero buildings, and runs BFS from each unvisited building
+to count components. Each isolated building forms a separate component.
 
-Facility names may repeat. Building and category names use the spelling
-of their first accepted records. Category spelling is recorded only
-after a facility is successfully accepted.
-
-CAMPUS GRAPH AND BFS
-CampusGraph uses a vector of building names and a parallel vector of
-neighbor-index vectors. This adjacency-list representation grows with
-the input and preserves building and neighbor insertion order.
-
-Each undirected connection is stored at both endpoints. Duplicate,
-reversed duplicate, and self-connections are rejected. Total connections
-are calculated as half the sum of vertex degrees.
-
-BFS uses a queue, visited flags, and distances. Buildings are marked
-visited when enqueued. The start has distance zero and counts as
-reachable. Each undiscovered neighbor receives its parent's distance
-plus one. An isolated start reaches only itself.
-
-SHORTEST PATH (BFS)
-
-The shortest path algorithm uses BFS with a queue, visited flags,
-and a parent vector initialized to -1. Both starting and destination
-buildings are validated before traversal begins.
-
-Each newly discovered building records its parent and is marked visited
-when added to the queue. Once the destination is reached, the path is
-reconstructed by following parent indices backward and reversing the
-result. The number of connections equals the path size minus one.
-
-Neighbor insertion order determines which path is selected when multiple
-equally short paths exist. Identical starting and destination buildings
-produce zero connections. Unreachable destinations produce an error
-message.
-
-GRAPH CONNECTIVITY REPORT
-
-The connectivity report displays total buildings, total connections,
-highest-degree buildings, isolated buildings, and connected components.
-
-The algorithm first calculates the total and maximum degree, then
-identifies every building tied for the highest degree. Buildings with
-empty adjacency lists are identified as isolated.
-
-Connected components are counted by running BFS from each unvisited
-building. Each new BFS traversal represents a separate connected
-component. An isolated building counts as its own component.
-
-Both shortest path and connectivity report algorithms have O(V + E)
-time complexity and O(V) auxiliary space complexity, where V represents
-buildings and E represents connections. STL vectors and queues manage
-their memory automatically.
-
-DEPARTMENT TREE
-DepartmentTree is a general tree: every node has a name, a non-owning
-parent pointer, and a vector of owning child pointers. A node may have
-any number of children. unique_ptr ownership releases descendants
-automatically when the tree is destroyed.
-
-The first accepted department requires parent NONE. Later records must
-name an already accepted parent. Names are unique ignoring case and
-outer whitespace; accepted spelling and sibling insertion order remain.
-
-Search reports name, parent, direct-child count, and depth. Root depth
-is zero. Preorder visits the current node before each child's subtree.
-Hierarchy display uses four spaces per depth; flat preorder uses arrows.
-Root creation from the menu does not ask for a parent when empty.
-
-LOADING AND PROGRAM ORGANIZATION
-main.cpp contains shared loading helpers and coordinates the menu.
-HashTable, CampusGraph, and DepartmentTree contain their respective
-data-structure operations.
-
-Loaders read complete lines, trim ASCII whitespace including carriage
-returns, ignore blank lines and whitespace-prefixed comments, validate
-field counts and references, and report rejected physical line numbers.
-Every file produces accepted/rejected totals. Facilities also report
-hash capacity, entries, and collisions.
-
-All records, counts, BFS results, and hierarchies come from input data.
-The optional command-line directory defaults to the relative path data.
+Loading and menu
+main.cpp coordinates the menu and shared loaders. DepartmentTree loads its
+own records. Loaders read full lines, trim fields, skip blank lines and
+comments, and reject malformed or duplicate records and unknown references.
+Warnings identify the file and physical line. Building references use spelling
+from buildings.txt. A category's spelling is registered only after acceptance.
+Searches preserve file order. Complete name matches take priority over
+substring fallback to accommodate the two versions of the grading criteria.

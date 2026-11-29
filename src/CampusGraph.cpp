@@ -11,7 +11,7 @@
 //trims spaces and line breaks
 std::string trim(const std::string& name) {
     //finds the first non-whitespace character in the name
-    size_t first= name.find_first_not_of(" \t\n\r");
+    size_t first= name.find_first_not_of(" \t\n\r\f\v");
 
     // Returns an empty string if the name is only whitespace
     if (first== std::string::npos){
@@ -19,7 +19,7 @@ std::string trim(const std::string& name) {
     }
 
     //finds the last non-whitespace character in the name
-    size_t last= name.find_last_not_of(" \t\n\r");
+    size_t last= name.find_last_not_of(" \t\n\r\f\v");
 
     // Extracts the substring 
     return name.substr(first,last-first+1);
@@ -142,6 +142,8 @@ void CampusGraph::displayStatistics() const {
     int totalBuildings= static_cast<int>(buildings.size()); 
     std::cout<< "Total buildings: "<< totalBuildings<< "\n";
 
+    if (buildings.empty()) std::cout << "Campus graph is empty.\n";
+
     int totalDegree=0; // Initialize total degree
 
     //for degree of each building
@@ -211,17 +213,12 @@ void CampusGraph::displayShortestPath(const std::string& startingBuilding, const
     int startIndex = findBuildingIndex(startingBuilding);
     int destIndex = findBuildingIndex(destinationBuilding);
 
-    // Checks whether the starting building exists
-    if (startIndex == -1) {
+    // Validate both endpoints before indexing the adjacency list.
+    if (startIndex == -1)
         std::cout << "Building not found: " << startingBuilding << "\n";
-        return;
-    }
-
-    // Checks whether the destination building exists
-    if (destIndex == -1) {
+    if (destIndex == -1)
         std::cout << "Building not found: " << destinationBuilding << "\n";
-        return;
-    }
+    if (startIndex == -1 || destIndex == -1) return;
 
     //initializes the queue for BFS, visited vector, and parent vector to reconstruct the path
     std::queue<int> q;

@@ -35,6 +35,9 @@ private:
     static void preorder(const Node* node, std::ostream& out,
                          bool& first);
 
+    // Visit children before their parent, retaining sibling order.
+    static void postorder(const Node* node, std::ostream& out, bool& first);
+
 public:
     // Check whether the tree has no root.
     bool empty() const { return !root; }
@@ -56,6 +59,11 @@ public:
 
     // Display the preorder sequence without indentation.
     void displayPreorder(std::ostream& out) const;
+
+    // Final traversals and statistics, including empty-tree handling.
+    void displayPostorder(std::ostream& out) const;
+    void displayLevelOrder(std::ostream& out) const;
+    void displayStatistics(std::ostream& out) const;
 
     // Ask the user for a new department.
     void promptAdd(std::istream& in, std::ostream& out);

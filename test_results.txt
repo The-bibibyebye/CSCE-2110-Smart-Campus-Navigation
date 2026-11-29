@@ -1,3 +1,163 @@
+FINAL VALIDATION - November 29, 2026
+Environment: Windows x86-64, LLVM-MinGW Clang 23.1.6 and Python 3.14.2.
+These results cover the prepared final source. Prior team records follow
+after the final run log and apply to the revisions tested at the time.
+
+Build (exit 0, no compiler diagnostics):
+clang++ -std=c++11 -Wall -Wextra -Werror -pedantic -Iinclude src/main.cpp src/CampusGraph.cpp src/Hashtable.cpp src/DepartmentTree.cpp -static -o campus.exe
+Run:
+python tests/run_final.py campus.exe
+
+Sanitized build:
+clang++ -std=c++11 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude src/main.cpp src/CampusGraph.cpp src/Hashtable.cpp src/DepartmentTree.cpp -o campus-sanitized.exe
+With the LLVM-MinGW runtime directory on PATH, the same 22 cases passed
+with exit 0 and no AddressSanitizer or UndefinedBehaviorSanitizer diagnostics.
+Leak detection was not verified by this Windows run. Final CELL and
+Valgrind verification are pending. See README.txt for commands.
+
+The standalone tests/testCampusGraph.cpp driver also built and exited 0.
+The integration suite below asserts the graph outputs through the menu.
+
+
+F01: Sample loads and ordered facility listing
+Input: data, ['1', '18']
+Expected (ordered patterns): ['buildings\\.txt: 7 accepted, 0 rejected', 'connections\\.txt: 6 accepted, 0 rejected', 'facilities\\.txt: 10 accepted, 0 rejected', 'departments\\.txt: 7 accepted, 0 rejected', 'F001\\ \\|\\ Main\\ Reading\\ Room\\ \\|\\ Library\\ \\|\\ Library', 'F002\\ \\|\\ Tutoring\\ Center\\ \\|\\ Library\\ \\|\\ Tutoring\\ Center', 'F003\\ \\|\\ Student\\ Services\\ Office\\ \\|\\ Student\\ Union\\ \\|\\ Student\\ Services\\ Office', 'F004\\ \\|\\ Computer\\ Lab\\ A\\ \\|\\ Science\\ Building\\ \\|\\ Computer\\ Lab', 'F005\\ \\|\\ Room\\ 101\\ \\|\\ Engineering\\ Building\\ \\|\\ Classroom', 'F006\\ \\|\\ Computer\\ Lab\\ B\\ \\|\\ Engineering\\ Building\\ \\|\\ Computer\\ Lab', 'F007\\ \\|\\ Room\\ 101\\ \\|\\ Business\\ Building\\ \\|\\ Classroom', 'F008\\ \\|\\ Fitness\\ Center\\ \\|\\ Gym\\ \\|\\ Recreation', 'F009\\ \\|\\ Room\\ 205\\ \\|\\ Science\\ Building\\ \\|\\ Classroom', 'F010\\ \\|\\ Research\\ Help\\ Desk\\ \\|\\ Library\\ \\|\\ Library', 'Total facilities: 10', 'Exiting the program.']
+Actual: ['buildings.txt: 7 accepted, 0 rejected', 'connections.txt: 6 accepted, 0 rejected', 'facilities.txt: 10 accepted, 0 rejected', 'departments.txt: 7 accepted, 0 rejected', 'F001 | Main Reading Room | Library | Library', 'F002 | Tutoring Center | Library | Tutoring Center', 'F003 | Student Services Office | Student Union | Student Services Office', 'F004 | Computer Lab A | Science Building | Computer Lab', 'F005 | Room 101 | Engineering Building | Classroom', 'F006 | Computer Lab B | Engineering Building | Computer Lab', 'F007 | Room 101 | Business Building | Classroom', 'F008 | Fitness Center | Gym | Recreation', 'F009 | Room 205 | Science Building | Classroom', 'F010 | Research Help Desk | Library | Library', 'Total facilities: 10', 'Exiting the program.']; exit 0
+Result: PASS
+
+F02: Validation, duplicates, references, missing fields and inline #
+Input: testdata/validation, ['1', '18']
+Expected (ordered patterns): ['buildings.txt:4: Duplicate building: alpha', 'buildings.txt:5: Expected one', 'buildings\\.txt: 2 accepted, 2 rejected', 'connections.txt:2: Duplicate connection', 'connections.txt:3: Self-connections', 'connections.txt:4: Unknown building: Missing', 'connections.txt: 1 accepted, 3 rejected', 'facilities.txt:2: Duplicate facility ID: F001', 'facilities.txt:4: Unknown building: Missing', 'facilities.txt:5: Invalid ID', 'facilities.txt:6: All facility fields must be nonempty', 'facilities.txt: 2 accepted, 4 rejected', 'departments.txt:3: Duplicate department', 'departments.txt:4: Unknown parent department: Missing', 'departments.txt:5: Expected DepartmentName\\|ParentName', 'departments.txt: 2 accepted, 3 rejected', 'F001 \\| Room #5 \\| Alpha \\| Lab', 'F002 \\| Room #5 \\| Beta \\| Lab', 'Exiting the program.']
+Actual: ['buildings.txt:4: Duplicate building: alpha', 'buildings.txt:5: Expected one', 'buildings.txt: 2 accepted, 2 rejected', 'connections.txt:2: Duplicate connection', 'connections.txt:3: Self-connections', 'connections.txt:4: Unknown building: Missing', 'connections.txt: 1 accepted, 3 rejected', 'facilities.txt:2: Duplicate facility ID: F001', 'facilities.txt:4: Unknown building: Missing', 'facilities.txt:5: Invalid ID', 'facilities.txt:6: All facility fields must be nonempty', 'facilities.txt: 2 accepted, 4 rejected', 'departments.txt:3: Duplicate department', 'departments.txt:4: Unknown parent department: Missing', 'departments.txt:5: Expected DepartmentName|ParentName', 'departments.txt: 2 accepted, 3 rejected', 'F001 | Room #5 | Alpha | Lab', 'F002 | Room #5 | Beta | Lab', 'Exiting the program.']; exit 0
+Result: PASS
+
+F03: CRLF, outer whitespace, comments, lowercase ID and short records
+Input: testdata/file-edges, ['2', 'f004', '12', '18']
+Expected (ordered patterns): ['buildings\\.txt: 2 accepted, 0 rejected', 'connections\\.txt: 1 accepted, 1 rejected', 'facilities\\.txt: 1 accepted, 1 rejected', 'departments\\.txt: 2 accepted, 1 rejected', 'F004 \\| Room #5 \\| Alpha \\| Lab', 'Campus -> Child', 'Exiting the program.']
+Actual: ['buildings.txt: 2 accepted, 0 rejected', 'connections.txt: 1 accepted, 1 rejected', 'facilities.txt: 1 accepted, 1 rejected', 'departments.txt: 2 accepted, 1 rejected', 'F004 | Room #5 | Alpha | Lab', 'Campus -> Child', 'Exiting the program.']; exit 0
+Result: PASS
+
+F04: Each missing file reports an error then a zero summary
+Input: testdata/no-such-directory, ['18']
+Expected (ordered patterns): ['Error: Could not open testdata/no-such-directory/buildings.txt', 'buildings.txt: 0 accepted, 0 rejected', 'Error: Could not open testdata/no-such-directory/connections.txt', 'connections.txt: 0 accepted, 0 rejected', 'Error: Could not open testdata/no-such-directory/facilities.txt', 'facilities.txt: 0 accepted, 0 rejected', 'Error: Could not open testdata/no-such-directory/departments.txt', 'departments.txt: 0 accepted, 0 rejected', 'Exiting the program.']
+Actual: ['Error: Could not open testdata/no-such-directory/buildings.txt', 'buildings.txt: 0 accepted, 0 rejected', 'Error: Could not open testdata/no-such-directory/connections.txt', 'connections.txt: 0 accepted, 0 rejected', 'Error: Could not open testdata/no-such-directory/facilities.txt', 'facilities.txt: 0 accepted, 0 rejected', 'Error: Could not open testdata/no-such-directory/departments.txt', 'departments.txt: 0 accepted, 0 rejected', 'Exiting the program.']; exit 0
+Result: PASS
+
+F05: Empty files, empty searches, reports and traversals
+Input: testdata/empty, ['1', '5', '6', '11', '12', '13', '14', '15', '16', '17', '18']
+Expected (ordered patterns): ['buildings\\.txt: 0 accepted, 0 rejected', 'connections\\.txt: 0 accepted, 0 rejected', 'facilities\\.txt: 0 accepted, 0 rejected', 'departments\\.txt: 0 accepted, 0 rejected', 'No facilities found.\\nTotal facilities: 0', 'Campus graph is empty', 'Total buildings: 0', 'Campus graph is empty', 'Total connections: 0', 'No departments are loaded.', 'No departments are loaded.', 'No departments are loaded.', 'No departments are loaded.', 'No departments are loaded.', 'Total departments: 0\nLeaf departments: 0\nTree height: N/A\nMaximum children: 0', 'Facilities are not available.\nTotal facilities: 0', 'Total buildings: 0\nTotal connections: 0\nCampus is empty.\nConnected components: 0', 'Exiting the program.']
+Expected absent: ['Could not open']
+Actual: ['buildings.txt: 0 accepted, 0 rejected', 'connections.txt: 0 accepted, 0 rejected', 'facilities.txt: 0 accepted, 0 rejected', 'departments.txt: 0 accepted, 0 rejected', 'No facilities found.\nTotal facilities: 0', 'Campus graph is empty', 'Total buildings: 0', 'Campus graph is empty', 'Total connections: 0', 'No departments are loaded.', 'No departments are loaded.', 'No departments are loaded.', 'No departments are loaded.', 'No departments are loaded.', 'Total departments: 0\nLeaf departments: 0\nTree height: N/A\nMaximum children: 0', 'Facilities are not available.\nTotal facilities: 0', 'Total buildings: 0\nTotal connections: 0\nCampus is empty.\nConnected components: 0', 'Exiting the program.']; exit 0
+Result: PASS
+
+F06: Valid, normalized, malformed and missing facility IDs
+Input: data, ['2', 'F004', '2', ' f004 ', '2', '004', '2', ' f999 ', '18']
+Expected (ordered patterns): ['F004 \\| Computer Lab A \\| Science Building \\| Computer Lab', 'F004 \\| Computer Lab A \\| Science Building \\| Computer Lab', 'Invalid ID', 'Facility not found: F999', 'Exiting the program.']
+Actual: ['F004 | Computer Lab A | Science Building | Computer Lab', 'F004 | Computer Lab A | Science Building | Computer Lab', 'Invalid ID', 'Facility not found: F999', 'Exiting the program.']; exit 0
+Result: PASS
+
+F07: Collision and preservation of original IDs
+Input: testdata/collision, ['2', 'F001', '2', 'F013', '18']
+Expected (ordered patterns): ['2 accepted, 0 rejected \\| hash capacity: 11 \\| entries: 2 \\| collisions: 1', 'F001 \\| ', 'F013 \\| ', 'Exiting the program.']
+Actual: ['2 accepted, 0 rejected | hash capacity: 11 | entries: 2 | collisions: 1', 'F001 | ', 'F013 | ', 'Exiting the program.']; exit 0
+Result: PASS
+
+F08: Collision and preservation of original IDs
+Input: testdata/collision-duplicate, ['2', 'F001', '2', 'F013', '18']
+Expected (ordered patterns): ['2 accepted, 1 rejected \\| hash capacity: 11 \\| entries: 2 \\| collisions: 1', 'F001 \\| ', 'F013 \\| ', 'Exiting the program.']
+Actual: ['2 accepted, 1 rejected | hash capacity: 11 | entries: 2 | collisions: 1', 'F001 | ', 'F013 | ', 'Exiting the program.']; exit 0
+Result: PASS
+
+F09: Name and category matches, misses, and case-insensitive partial names
+Input: data, ['3', ' rOOM 101 ', '3', '  computer lab ', '3', 'No Such Name', '4', ' clASSroom ', '4', 'No Such Category', '18']
+Expected (ordered patterns): ['F005 \\| Room 101', 'F007 \\| Room 101', 'Match count: 2', 'F004 \\| Computer Lab A', 'F006 \\| Computer Lab B', 'Match count: 2', 'Facility not found: no such name\nMatch count: 0', 'F005 \\| Room 101', 'F007 \\| Room 101', 'F009 \\| Room 205', 'Match count: 3', 'Facility not found: no such category\nMatch count: 0', 'Exiting the program.']
+Actual: ['F005 | Room 101', 'F007 | Room 101', 'Match count: 2', 'F004 | Computer Lab A', 'F006 | Computer Lab B', 'Match count: 2', 'Facility not found: no such name\nMatch count: 0', 'F005 | Room 101', 'F007 | Room 101', 'F009 | Room 205', 'Match count: 3', 'Facility not found: no such category\nMatch count: 0', 'Exiting the program.']; exit 0
+Result: PASS
+
+F10: Graph display and neighbors, totals and all degrees
+Input: data, ['5', '6', '18']
+Expected (ordered patterns): ['Library: Student Union, Business Building', 'Observatory: \\(no connections\\)', 'Total buildings: 7', 'Library: 2\nStudent Union: 3\nScience Building: 2\nEngineering Building: 1\nBusiness Building: 2\nGym: 2\nObservatory: 0', 'Total connections: 6', 'Exiting the program.']
+Actual: ['Library: Student Union, Business Building', 'Observatory: (no connections)', 'Total buildings: 7', 'Library: 2\nStudent Union: 3\nScience Building: 2\nEngineering Building: 1\nBusiness Building: 2\nGym: 2\nObservatory: 0', 'Total connections: 6', 'Exiting the program.']; exit 0
+Result: PASS
+
+F11: BFS connected, isolated and unknown start
+Input: data, ['7', ' Library ', '7', 'Observatory', '7', 'Missing Building', '18']
+Expected (ordered patterns): ['Library - Distance: 0\nStudent Union - Distance: 1\nBusiness Building - Distance: 1\nScience Building - Distance: 2\nGym - Distance: 2\nEngineering Building - Distance: 3', 'Reachable buildings: 6 out of 7', 'Observatory - Distance: 0\n\nReachable buildings: 1 out of 7', 'Building not found: Missing Building', 'Exiting the program.']
+Actual: ['Library - Distance: 0\nStudent Union - Distance: 1\nBusiness Building - Distance: 1\nScience Building - Distance: 2\nGym - Distance: 2\nEngineering Building - Distance: 3', 'Reachable buildings: 6 out of 7', 'Observatory - Distance: 0\n\nReachable buildings: 1 out of 7', 'Building not found: Missing Building', 'Exiting the program.']; exit 0
+Result: PASS
+
+F12: Shortest path normal, tied, zero length, invalid and disconnected
+Input: data, ['8', 'Library', 'Engineering Building', '8', ' library ', 'GYM', '8', 'Library', 'Library', '8', 'Unknown Start', 'Library', '8', 'Library', 'Unknown End', '8', 'Library', 'Observatory', '18']
+Expected (ordered patterns): ['Shortest path:\nLibrary\nStudent Union\nScience Building\nEngineering Building\nNumber of connections: 3', 'Shortest path:\nLibrary\nStudent Union\nGym\nNumber of connections: 2', 'Shortest path:\nLibrary\nNumber of connections: 0', 'Building not found: Unknown Start', 'Building not found: Unknown End', 'No path found between Library and Observatory', 'Exiting the program.']
+Actual: ['Shortest path:\nLibrary\nStudent Union\nScience Building\nEngineering Building\nNumber of connections: 3', 'Shortest path:\nLibrary\nStudent Union\nGym\nNumber of connections: 2', 'Shortest path:\nLibrary\nNumber of connections: 0', 'Building not found: Unknown Start', 'Building not found: Unknown End', 'No path found between Library and Observatory', 'Exiting the program.']; exit 0
+Result: PASS
+
+F13: Custom tie follows connection order and reports all highest-degree buildings
+Input: testdata/tie, ['8', 'A', 'D', '17', '18']
+Expected (ordered patterns): ['Shortest path:\nA\nC\nD\nNumber of connections: 2', 'Total buildings: 4\nTotal connections: 4', 'Highest degree buildings:\nA: 2\nB: 2\nC: 2\nD: 2', 'Isolated buildings:\nNone', 'Connected components: 1', 'Exiting the program.']
+Actual: ['Shortest path:\nA\nC\nD\nNumber of connections: 2', 'Total buildings: 4\nTotal connections: 4', 'Highest degree buildings:\nA: 2\nB: 2\nC: 2\nD: 2', 'Isolated buildings:\nNone', 'Connected components: 1', 'Exiting the program.']; exit 0
+Result: PASS
+
+F14: Root creation skips the parent prompt, traverses and computes height zero
+Input: testdata/empty, ['9', 'Test University', '10', ' test university ', '11', '12', '13', '14', '15', '18']
+Expected (ordered patterns): ['Department added: Test University', 'Name: Test University\nParent: None\nDirect children: 0\nDepth: 0', 'Enter your choice: Test University\n', 'Enter your choice: Test University\n', 'Enter your choice: Test University\n', 'Enter your choice: Test University\n', 'Total departments: 1\nLeaf departments: 1\nTree height: 0\nMaximum children: 0', 'Exiting the program.']
+Expected absent: ['Enter parent department:']
+Actual: ['Department added: Test University', 'Name: Test University\nParent: None\nDirect children: 0\nDepth: 0', 'Enter your choice: Test University\n', 'Enter your choice: Test University\n', 'Enter your choice: Test University\n', 'Enter your choice: Test University\n', 'Total departments: 1\nLeaf departments: 1\nTree height: 0\nMaximum children: 0', 'Exiting the program.']; exit 0
+Result: PASS
+
+F15: Department searches, indentation, insert and rejection
+Input: data, ['10', 'University', '10', 'computer science', '10', 'Missing Department', '9', 'Orphan', 'Missing Parent', '9', 'COMPUTER SCIENCE', '9', 'Data Science', 'College of Engineering', '11', '15', '18']
+Expected (ordered patterns): ['Name: University\nParent: None\nDirect children: 2\nDepth: 0', 'Name: Computer Science\nParent: College of Engineering\nDirect children: 0\nDepth: 2', 'Department not found: Missing Department', 'Unknown parent department: Missing Parent', 'Duplicate department: COMPUTER SCIENCE', 'Department added: Data Science', 'University\n    College of Engineering\n        Computer Science\n        Electrical Engineering\n        Data Science', 'Total departments: 8\nLeaf departments: 5\nTree height: 2\nMaximum children: 3', 'Exiting the program.']
+Actual: ['Name: University\nParent: None\nDirect children: 2\nDepth: 0', 'Name: Computer Science\nParent: College of Engineering\nDirect children: 0\nDepth: 2', 'Department not found: Missing Department', 'Unknown parent department: Missing Parent', 'Duplicate department: COMPUTER SCIENCE', 'Department added: Data Science', 'University\n    College of Engineering\n        Computer Science\n        Electrical Engineering\n        Data Science', 'Total departments: 8\nLeaf departments: 5\nTree height: 2\nMaximum children: 3', 'Exiting the program.']; exit 0
+Result: PASS
+
+F16: Sample preorder, postorder, level order, and statistics
+Input: data, ['12', '13', '14', '15', '18']
+Expected (ordered patterns): ['University -> College of Engineering -> Computer Science -> Electrical Engineering -> College of Science -> Mathematics -> Physics', 'Computer Science -> Electrical Engineering -> College of Engineering -> Mathematics -> Physics -> College of Science -> University', 'University -> College of Engineering -> College of Science -> Computer Science -> Electrical Engineering -> Mathematics -> Physics', 'Total departments: 7\nLeaf departments: 4\nTree height: 2\nMaximum children: 2', 'Exiting the program.']
+Actual: ['University -> College of Engineering -> Computer Science -> Electrical Engineering -> College of Science -> Mathematics -> Physics', 'Computer Science -> Electrical Engineering -> College of Engineering -> Mathematics -> Physics -> College of Science -> University', 'University -> College of Engineering -> College of Science -> Computer Science -> Electrical Engineering -> Mathematics -> Physics', 'Total departments: 7\nLeaf departments: 4\nTree height: 2\nMaximum children: 2', 'Exiting the program.']; exit 0
+Result: PASS
+
+F17: Category report all sample percentages and total
+Input: data, ['16', '18']
+Expected (ordered patterns): ['Library +2 +20\\.0%', 'Tutoring Center +1 +10\\.0%', 'Student Services Office +1 +10\\.0%', 'Computer Lab +2 +20\\.0%', 'Classroom +3 +30\\.0%', 'Recreation +1 +10\\.0%', 'Total +10 +100\\.0%', 'Exiting the program.']
+Actual: ['Library                  2      20.0%', 'Tutoring Center          1      10.0%', 'Student Services Office  1      10.0%', 'Computer Lab             2      20.0%', 'Classroom                3      30.0%', 'Recreation               1      10.0%', 'Total                    10     100.0%', 'Exiting the program.']; exit 0
+Result: PASS
+
+F18: Category grouping uses first accepted spelling
+Input: testdata/validation, ['16', '18']
+Expected (ordered patterns): ['Lab +2 +100\\.0%', 'Total +2 +100\\.0%', 'Exiting the program.']
+Expected absent: ['lab +\\d', 'Other +\\d']
+Actual: ['Lab                      2      100.0%', 'Total                    2      100.0%', 'Exiting the program.']; exit 0
+Result: PASS
+
+F19: Connectivity includes isolated building and both components
+Input: data, ['17', '18']
+Expected (ordered patterns): ['Total buildings: 7\nTotal connections: 6', 'Highest degree buildings:\nStudent Union: 3', 'Isolated buildings:\nObservatory', 'Connected components: 2', 'Exiting the program.']
+Actual: ['Total buildings: 7\nTotal connections: 6', 'Highest degree buildings:\nStudent Union: 3', 'Isolated buildings:\nObservatory', 'Connected components: 2', 'Exiting the program.']; exit 0
+Result: PASS
+
+F20: Menu recovery from blank, text, trailing junk, range and blank names
+Input: data, ['', 'abc', '12abc', '99', '3', ' ', '4', '', '8', '', '8', 'Library', '', '9', '', '9', 'New Dept', '', '10', '', '7', 'Student Union', '0']
+Expected (ordered patterns): ['Invalid input', 'Invalid input', 'Invalid input', 'Invalid choice', 'Facility name cannot be blank', 'Facility category cannot be blank', 'Building name cannot be blank', 'Building name cannot be blank', 'Department name cannot be blank', 'Parent name cannot be blank', 'Department name cannot be blank', 'Student Union - Distance: 0', 'Exiting the program.']
+Actual: ['Invalid input', 'Invalid input', 'Invalid input', 'Invalid choice', 'Facility name cannot be blank', 'Facility category cannot be blank', 'Building name cannot be blank', 'Building name cannot be blank', 'Department name cannot be blank', 'Parent name cannot be blank', 'Department name cannot be blank', 'Student Union - Distance: 0', 'Exiting the program.']; exit 0
+Result: PASS
+
+F21: Repeated edges, invalid roots and exact name priority
+Input: testdata/repeated-records, ['3', 'ROOM', '3', 'roo', '16', '12', '18']
+Expected (ordered patterns): ['connections.txt:2: Duplicate connection', 'connections.txt:3: Duplicate connection', 'connections.txt: 1 accepted, 2 rejected', 'facilities.txt:1: Unknown building: Unknown', 'departments.txt:1: The first department must have parent NONE', 'departments.txt:3: Unknown parent department: NONE', 'departments.txt: 1 accepted, 2 rejected', 'F001 \\| Room \\| Alpha \\| Lab\\nMatch count: 1', 'F001 \\| Room \\| Alpha \\| Lab\\nF002 \\| Room Annex \\| Beta \\| Lab\\nMatch count: 2', 'Lab +2 +100\\.0%', 'Enter your choice: Campus', 'Exiting the program.']
+Actual: ['connections.txt:2: Duplicate connection', 'connections.txt:3: Duplicate connection', 'connections.txt: 1 accepted, 2 rejected', 'facilities.txt:1: Unknown building: Unknown', 'departments.txt:1: The first department must have parent NONE', 'departments.txt:3: Unknown parent department: NONE', 'departments.txt: 1 accepted, 2 rejected', 'F001 | Room | Alpha | Lab\nMatch count: 1', 'F001 | Room | Alpha | Lab\nF002 | Room Annex | Beta | Lab\nMatch count: 2', 'Lab                      2      100.0%', 'Enter your choice: Campus', 'Exiting the program.']; exit 0
+Result: PASS
+
+F22: EOF during a prompt exits cleanly
+Input: data, ['8', 'Library']
+Expected (ordered patterns): ['Enter the destination building:']
+Actual: ['Enter the destination building:']; exit 0
+Result: PASS
+
+22/22 cases passed.
+
+HISTORICAL TEAM TEST RECORDS
+
 Member C — Milestone 1 CELL Tests
 Environment: cell02-cse
 Date: November 8, 2026

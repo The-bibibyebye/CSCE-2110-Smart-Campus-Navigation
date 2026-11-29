@@ -59,3 +59,21 @@ Contributions:
 - Compiled and tested the combined code on CELL.
 - Recorded department test inputs, expected results, and actual results
 in test_results.txt.
+
+Final handoff and repository evidence
+
+- Seokhyeon Jang added the first facility name and category searches,
+  category report, and facility tests in e18ad5c.
+- Deepsan Shrestha added shortest path and connectivity in 378b97a and
+  integrated the Final graph menu in 1e3c316. His reflection is above.
+- Jordan Robinson implemented and integrated the department module in
+  b96acb5 and f0f0fe7 and recorded Milestone 1 validation in 45fff23.
+
+Seokhyeon and Jordan: individual final reflections pending. Each member
+should write 3-5 sentences about what they built, what they personally
+reviewed, and a bug they found and fixed. The records above describe
+evidence in the existing history and the prepared patch.
+
+Documented teammate code review: pending confirmation. Record the reviewer,
+teammate module, date, finding, and resolution, or link to the actual PR
+review once it is available.

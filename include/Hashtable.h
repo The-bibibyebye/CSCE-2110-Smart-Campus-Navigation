@@ -1,3 +1,4 @@
+// Original author: Seokhyeon Jang.
 // Purpose: Save facilities and find them by ID.
 #ifndef HASHTABLE_H
 #define HASHTABLE_H

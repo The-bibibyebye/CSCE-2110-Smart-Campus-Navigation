@@ -1,3 +1,4 @@
+// Original author: Seokhyeon Jang.
 // Purpose: Save the details of one facility
 
 #ifndef FACILITY_H

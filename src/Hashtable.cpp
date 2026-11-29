@@ -1,7 +1,8 @@
+// Original author: Seokhyeon Jang.
 // Purpose: Save facilities and find them by ID.
 #include "Hashtable.h"
 #include <iostream>           // For printing
-#include <map>
+#include <utility>
 #include <iomanip>
 using namespace std;
 
@@ -68,7 +69,9 @@ static string fixId(string facilityId){
 }
 
 static string changeToLower(const string& text) {
-    string result = text;
+    const size_t first = text.find_first_not_of(" \t\r\n\f\v");
+    if (first == string::npos) return "";
+    string result = text.substr(first, text.find_last_not_of(" \t\r\n\f\v") - first + 1);
     for (char& c : result) {
         if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
     }
@@ -167,10 +170,16 @@ void HashTable::displayFacilities(){
     cout << "Total facilities: " << facilityCount << endl;
 }
 
+// Complete matches take priority; partial matches support the pasted rubric.
 void HashTable::searchName(string name){
+    name = changeToLower(name);
+    if (name.empty()) { cout << "Facility name cannot be blank.\n"; return; }
+    bool exact = false;
+    for (const Facility& facility : facilityList)
+        if (changeToLower(facility.facilityName) == name) exact = true;
     int count = 0;
     for (Facility facility : facilityList) {
-        if(changeToLower(facility.facilityName) == name) {
+        if(exact ? changeToLower(facility.facilityName) == name : changeToLower(facility.facilityName).find(name) != string::npos) {
             cout << facility.facilityId << " | " << facility.facilityName
              << " | " << facility.buildingName << " | " << facility.category << endl;
              count ++;
@@ -178,12 +187,14 @@ void HashTable::searchName(string name){
     }
     if (count == 0) {
         cout << "Facility not found: " << name << endl;
-    } else{
-        cout << "Match count: "<< count << endl;
     }
+    cout << "Match count: "<< count << endl;
 }
 
+// Match a complete category independently of capitalization and outer whitespace.
 void HashTable::searchCategory(string category){
+    category = changeToLower(category);
+    if (category.empty()) { cout << "Facility category cannot be blank.\n"; return; }
     int count = 0;
     for (Facility facility : facilityList) {
         if(changeToLower(facility.category) == category) {
@@ -194,21 +205,27 @@ void HashTable::searchCategory(string category){
     }
     if (count == 0) {
         cout << "Facility not found: " << category << endl;
-    } else {
-        cout << "Match count: " << count <<endl;
     }
+    cout << "Match count: " << count <<endl;
 }
 
 void HashTable::displayCategoryReport(){
     if (facilityList.empty()){
-        cout << "Facilities are not available." << endl;
+        cout << "Facilities are not available.\nTotal facilities: 0\n";
         return;
     }
 
-    map<string, int> count;
-    for (Facility facility : facilityList){
-        count[facility.category]++;
+    // Retain first accepted spelling and order while grouping case-insensitively.
+    vector<pair<string, int>> count;
+    for (const Facility& facility : facilityList){
+        size_t index = 0;
+        while (index < count.size() &&
+               changeToLower(count[index].first) != changeToLower(facility.category)) ++index;
+        if (index == count.size()) count.push_back(make_pair(facility.category, 0));
+        ++count[index].second;
     }
+    const auto oldFlags = cout.flags();
+    const auto oldPrecision = cout.precision();
     // this is for the header of category report
     cout << left << setw(25) << "Category"
          << setw(7) << "Count"
@@ -226,4 +243,6 @@ void HashTable::displayCategoryReport(){
     cout << left <<setw(25) << "Total"
          << setw(7) << facilityCount
          << fixed << setprecision(1) << 100.0 <<"%" << endl;
+    cout.flags(oldFlags);
+    cout.precision(oldPrecision);
 }

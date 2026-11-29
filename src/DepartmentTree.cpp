@@ -5,6 +5,67 @@
 #include <fstream>
 #include <istream>
 #include <ostream>
+#include <queue>
+#include <utility>
+#include <algorithm>
+
+// Visit each child subtree before printing the current department.
+void DepartmentTree::postorder(const Node* node, std::ostream& out, bool& first) {
+    for (const auto& child : node->children) postorder(child.get(), out, first);
+    if (!first) out << " -> ";
+    out << node->name;
+    first = false;
+}
+
+// Display every child subtree before its parent.
+void DepartmentTree::displayPostorder(std::ostream& out) const {
+    if (empty()) { out << "No departments are loaded.\n"; return; }
+    bool first = true;
+    postorder(root.get(), out, first);
+    out << '\n';
+}
+
+// A queue visits departments level by level in sibling insertion order.
+void DepartmentTree::displayLevelOrder(std::ostream& out) const {
+    if (empty()) { out << "No departments are loaded.\n"; return; }
+    std::queue<const Node*> pending;
+    pending.push(root.get());
+    bool first = true;
+    while (!pending.empty()) {
+        const Node* node = pending.front();
+        pending.pop();
+        if (!first) out << " -> ";
+        out << node->name;
+        first = false;
+        for (const auto& child : node->children) pending.push(child.get());
+    }
+    out << '\n';
+}
+
+// Compute totals and edge-based height from the current tree, including additions.
+void DepartmentTree::displayStatistics(std::ostream& out) const {
+    if (empty()) {
+        out << "No departments are loaded.\nTotal departments: 0\n"
+            << "Leaf departments: 0\nTree height: N/A\nMaximum children: 0\n";
+        return;
+    }
+    std::size_t total = 0, leaves = 0, height = 0, maximum = 0;
+    std::queue<std::pair<const Node*, std::size_t>> pending;
+    pending.push(std::make_pair(root.get(), 0));
+    while (!pending.empty()) {
+        const Node* node = pending.front().first;
+        const std::size_t depth = pending.front().second;
+        pending.pop();
+        ++total;
+        if (node->children.empty()) ++leaves;
+        height = std::max(height, depth);
+        maximum = std::max(maximum, node->children.size());
+        for (const auto& child : node->children)
+            pending.push(std::make_pair(child.get(), depth + 1));
+    }
+    out << "Total departments: " << total << "\nLeaf departments: " << leaves
+        << "\nTree height: " << height << "\nMaximum children: " << maximum << '\n';
+}
 
 namespace {
 
