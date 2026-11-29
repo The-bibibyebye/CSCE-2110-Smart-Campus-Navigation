@@ -12,8 +12,26 @@ Sanitized build:
 clang++ -std=c++11 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude src/main.cpp src/CampusGraph.cpp src/Hashtable.cpp src/DepartmentTree.cpp -o campus-sanitized.exe
 With the LLVM-MinGW runtime directory on PATH, the same 22 cases passed
 with exit 0 and no AddressSanitizer or UndefinedBehaviorSanitizer diagnostics.
-Leak detection was not verified by this Windows run. Final CELL and
-Valgrind verification are pending. See README.txt for commands.
+Leak detection was not verified by this Windows run.
+
+UNT CELL VERIFICATION - November 29, 2026
+Host: cell02-cse. Source checked out at GitHub merge commit 3cfeb7c.
+Compiler: g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0.
+Input: g++ -std=c++11 -Wall -Wextra -pedantic -Iinclude src/*.cpp -o campus
+       python3 tests/run_final.py ./campus
+Expected: successful build and all 22 integration cases pass.
+Actual: build completed without reported diagnostics. The runner
+printed "22/22 cases passed."
+Result: PASS.
+
+CELL MEMORY CHECK - Valgrind Memcheck 3.18.1
+Input: printf '9\nData Science\nCollege of Engineering\n13\n18\n' | valgrind --leak-check=full --error-exitcode=1 ./campus
+Expected: add Data Science under College of Engineering, print it
+in postorder before its parent, exit, and report no heap leaks or errors.
+Actual: department added and printed before its parent. The program
+exited with 0 bytes in 0 blocks still in use. Valgrind reported
+406 allocations, 406 frees, 130,337 bytes allocated, and 0 errors.
+Result: PASS.
 
 The standalone tests/testCampusGraph.cpp driver also built and exited 0.
 The integration suite below asserts the graph outputs through the menu.
