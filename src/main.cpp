@@ -7,9 +7,9 @@
 #include <sstream>
 #include <fstream>
 #include <vector>
-#include "include/CampusGraph.h"
-#include "include/Hashtable.h"
-#include "include/DepartmentTree.h"
+#include "CampusGraph.h"
+#include "Hashtable.h"
+#include "DepartmentTree.h"
 
 using namespace std;
 
@@ -226,7 +226,6 @@ int main(int argc, char* argv[]) {
         cout << "16. Facility category report\n";
         cout << "17. Graph connectivity report\n";
         cout << "18. Exit\n";
-        cout << "0. Exit (alias)\n";
         cout << "Enter your choice: ";
 
         string input;
@@ -370,10 +369,18 @@ int main(int argc, char* argv[]) {
         else if (choice == 12) {
             departments.displayPreorder(cout);
         }
+        else if (choice == 13) {
+            departments.displayPostorder(cout);
+        }
+        else if (choice == 14) {
+            departments.displayLevelOrder(cout);
+        }
+        else if (choice == 15) {
+            departments.displayStatistics(cout);
+        }
         else if (choice == 16) {
             facilities.displayCategoryReport();
         }
-        
         else if (choice == 17) {
             campus.displayConnectivityReport();
         }
