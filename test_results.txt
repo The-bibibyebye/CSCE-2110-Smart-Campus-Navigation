@@ -299,3 +299,105 @@ Actual: A -> C -> D, with 2 connections.
 Result: PASS
 
 All standalone graph tests and documented Windows graph integration tests passed. Final CELL verification remains pending.
+
+==================================================
+Member A - Final Project Facility and Hash Table Tests
+Author: Seokhyeon Jang
+Environment: macOS, g++ -std=c++11
+Date: November 29, 2026
+==================================================
+
+Build command:
+g++ -std=c++11 -Wall -Iinclude main.cpp src/CampusGraph.cpp src/Hashtable.cpp src/DepartmentTree.cpp -o campus
+
+Build result: PASS - No errors when building.
+
+A1: Load sample facilities
+Input: ./campus
+Expected: 10 facilities loaded, 0 rejected, 10 entries, 1 collision.
+Actual: 10 accepted, 0 rejected | hash capacity: 11 | entries: 10 | collisions: 1
+Result: PASS
+
+A2: Search facility by ID
+Input: Option 2, F001.
+Expected: F001 | Main Reading Room | Library | Library
+Actual: Output matched expected.
+Result: PASS
+
+A3: Search with lowercase ID
+Input: Option 2, f001.
+Expected: Same result as F001 because input is changed to uppercase.
+Actual: F001 | Main Reading Room | Library | Library
+Result: PASS
+
+A4: Search with wrong ID format
+Input: Option 2, 004.
+Expected: Error message saying ID must be F and three digits.
+Actual: Invalid ID. Use F and three digits, like F004.
+Result: PASS
+
+A5: Search ID that does not exist
+Input: Option 2, F999.
+Expected: Message saying F999 was not found.
+Actual: Facility not found: F999
+Result: PASS
+
+A6: Hash collision test
+Input: ./campus testdata/collision with F001 and F013, table size 11.
+Expected: 2 accepted, 0 rejected, 2 entries, 1 collision.
+Actual: 2 accepted, 0 rejected | hash capacity: 11 | entries: 2 | collisions: 1
+Result: PASS
+
+A7: Duplicate ID does not add to collision count
+Input: ./campus testdata/collision-duplicate, adds f001 after F001 and F013.
+Expected: f001 is rejected, collision count stays at 1.
+Actual: 2 accepted, 1 rejected | hash capacity: 11 | entries: 2 | collisions: 1
+Result: PASS
+
+A8: Search by name with two results
+Input: Option 3, Room 101.
+Expected: F005 and F007 shown in file order, Match count: 2.
+Actual: Both facilities shown in file order. Match count: 2.
+Result: PASS
+
+A9: Search by name using lowercase
+Input: Option 3, room 101.
+Expected: Same results as uppercase search.
+Actual: Output matched expected. Match count: 2.
+Result: PASS
+
+A10: Search by name with no results
+Input: Option 3, XYZ Building.
+Expected: Message saying no facility was found.
+Actual: Facility not found: xyz building
+Result: PASS
+
+A11: Search by category
+Input: Option 4, Classroom.
+Expected: F005, F007, and F009 shown in file order, Match count: 3.
+Actual: All three facilities shown in file order. Match count: 3.
+Result: PASS
+
+A12: Search by category using lowercase
+Input: Option 4, classroom.
+Expected: Same results as uppercase search.
+Actual: Output matched expected. Match count: 3.
+Result: PASS
+
+A13: Category report
+Input: Option 16 with sample data.
+Expected: Six categories shown with count and percent, total 10, adds up to 100.0%.
+Actual: All six categories shown with correct numbers. Total 10.
+Result: PASS
+
+A14: Blank name input
+Input: Option 3, empty input.
+Expected: Error message and return to menu.
+Actual: Facility name cannot be blank. Menu stayed open.
+Result: PASS
+
+A15: View all facilities
+Input: Option 1 with sample data.
+Expected: 10 facilities shown in file order, Total facilities: 10.
+Actual: All 10 facilities shown in correct order with total.
+Result: PASS

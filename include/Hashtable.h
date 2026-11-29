@@ -22,6 +22,9 @@ public:
     bool addFacility(Facility& facility); // Return false for a bad ID or an ID already saved
     bool findFacility(string facilityId, Facility& result);
     void displayFacilities();
+    void displayCategoryReport();
+    void searchName(string name);
+    void searchCategory(string category);
     bool checkId(string& facilityId);
     int getTableSize();
     int getCollisionCount();

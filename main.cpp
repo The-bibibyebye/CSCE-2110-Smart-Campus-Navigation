@@ -273,6 +273,30 @@ int main(int argc, char* argv[]) {
                 cout << "Facility not found: " << facilityId << '\n';
             }
         }
+        else if (choice == 3) { // Seokhyeon
+            string name;
+            cout << "Enter the facility Name: ";
+            if(!getline(cin, name))
+                break;
+            name = nameKey(name);
+            if (trimField(name).empty()){
+                cout << "Facility name cannot be blank.\n";
+            } else {
+                facilities.searchName(name);
+            }
+        }
+        else if (choice == 4) { //seokhyeon
+            string category;
+            cout <<"Enter the facility category: ";
+            if(!getline(cin, category))
+                break;
+            category = nameKey(category);
+            if(trimField(category).empty()){
+                 cout << "Facility category cannot be blank.\n";
+            } else {
+                facilities.searchCategory(category);
+            }
+        }
         else if (choice == 5) {
             campus.displayGraph();
         }
@@ -345,6 +369,9 @@ int main(int argc, char* argv[]) {
         }
         else if (choice == 12) {
             departments.displayPreorder(cout);
+        }
+        else if (choice == 16) {
+            facilities.displayCategoryReport();
         }
         
         else if (choice == 17) {

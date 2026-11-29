@@ -1,6 +1,8 @@
 // Purpose: Save facilities and find them by ID.
 #include "Hashtable.h"
 #include <iostream>           // For printing
+#include <map>
+#include <iomanip>
 using namespace std;
 
 // Constructor (save the size and start both counts at zero)
@@ -63,6 +65,14 @@ static string fixId(string facilityId){
         }
     }
     return facilityId;
+}
+
+static string changeToLower(const string& text) {
+    string result = text;
+    for (char& c : result) {
+        if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+    }
+    return result;
 }
 
 // Find the group number for this ID
@@ -157,3 +167,63 @@ void HashTable::displayFacilities(){
     cout << "Total facilities: " << facilityCount << endl;
 }
 
+void HashTable::searchName(string name){
+    int count = 0;
+    for (Facility facility : facilityList) {
+        if(changeToLower(facility.facilityName) == name) {
+            cout << facility.facilityId << " | " << facility.facilityName
+             << " | " << facility.buildingName << " | " << facility.category << endl;
+             count ++;
+        }
+    }
+    if (count == 0) {
+        cout << "Facility not found: " << name << endl;
+    } else{
+        cout << "Match count: "<< count << endl;
+    }
+}
+
+void HashTable::searchCategory(string category){
+    int count = 0;
+    for (Facility facility : facilityList) {
+        if(changeToLower(facility.category) == category) {
+            cout << facility.facilityId << " | " << facility.facilityName
+             << " | " << facility.buildingName << " | " << facility.category << endl;
+             count ++; 
+        }
+    }
+    if (count == 0) {
+        cout << "Facility not found: " << category << endl;
+    } else {
+        cout << "Match count: " << count <<endl;
+    }
+}
+
+void HashTable::displayCategoryReport(){
+    if (facilityList.empty()){
+        cout << "Facilities are not available." << endl;
+        return;
+    }
+
+    map<string, int> count;
+    for (Facility facility : facilityList){
+        count[facility.category]++;
+    }
+    // this is for the header of category report
+    cout << left << setw(25) << "Category"
+         << setw(7) << "Count"
+         << "Percentage" << endl;
+
+    for (pair<string, int> item : count) {
+        string category = item.first;
+        int number = item.second;
+        double percent = (number * 100.0) / facilityCount;
+        cout << left <<setw(25) <<category 
+             << setw(7) <<number
+             <<fixed << setprecision(1) << percent << "%" << endl;
+    }
+    // this is for the total of category report
+    cout << left <<setw(25) << "Total"
+         << setw(7) << facilityCount
+         << fixed << setprecision(1) << 100.0 <<"%" << endl;
+}
