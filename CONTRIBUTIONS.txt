@@ -1,79 +1,70 @@
-CSCE-2110 Project 2
+CSCE-2110 Project 2  
 Smart Campus Navigation and Facility Analytics System
 
-Member A: Seokhyeon Jang
+## Member A: Seokhyeon Jang
 
-Contributions:
+### Contributions
 
-- Created the Facility struct to store facility information.
-- Implemented the custom HashTable class and string hash function.
-- Used separate chaining to handle hash collisions.
-- Added ID format checks and converted IDs to uppercase.
-- Added duplicate ID checks to keep the first saved facility.
-- Implemented facility display in file order and ID search.
-- Added facilities.txt loading and basic checks for field count and missing information.
-- Added loading counts, table size, facility count, and collision count output.
+- Created the `Facility` struct and implemented the custom `HashTable`.
+- Implemented the string hash function and used separate chaining to handle collisions.
+- Added facility ID validation, uppercase normalization, and duplicate checks that preserve the first record.
+- Implemented facility display in file order and lookup by ID.
+- Added `facilities.txt` loading, field validation, and reporting for accepted and rejected records, table size, facility count, and collisions.
 - Connected menu options 1 and 2 to facility display and ID search.
+- Added facility name and category search, the category report, and facility tests in commit `e18ad5c`.
 
-Member B: Deepsan Shrestha
+### Final Individual Reflection
 
-Milestone 1 Contributions:
+I built the facility records and custom hash table, then added name and category search and the category report. I made facility ID lookup handle lowercase input by normalizing IDs before hashing, and I tested lowercase and invalid IDs. I also tested that duplicate IDs are rejected and that two facilities with the same name both appear in search results. [Seokhyeon: Add one sentence about a teammate’s code you personally reviewed and what you found.]
 
--Created and set up the GitHub repository for the group project.
--Implemented the CampusGraph class using an adjacency list to represent the campus buildings and connections.
--Implemented functions to add buildings and connections.
--Implemented Breadth-First Search (BFS) to find reachable buildings and calculate their distances.
--Implemented graph display, total building and connection counts, and degree calculations.
--Implemented file loading for buildings.txt and connections.txt.
--Created the initial main.cpp with the complete 10-option menu structure.
--Implemented menu options 3, 4, and 5 and connected them to the CampusGraph class.
--Added input validation to handle invalid menu choices, non-numeric input, and blank building names.
--Tested graph functionality, BFS, disconnected buildings, and invalid inputs.
--Used Git branches and pull requests to merge my code into the main branch.
+## Member B: Deepsan Shrestha
 
-Final Project Contributions:
--Implemented BFS shortest path using a queue, visited flags, and parent tracking.
--Implemented path reconstruction and shortest path tie handling based on neighbor insertion order.
--Implemented the graph connectivity report, including highest-degree buildings, isolated buildings, and connected components.
--Updated the menu to match the Final project requirements.
--Integrated graph menu options 5, 6, 7, 8, and 17.
--Added standalone tests for shortest paths, disconnected graphs, empty graphs, and highest-degree ties.
--Compiled and tested the integrated application on Windows.
--Documented 20 successful test cases in test_results.txt.
--Updated the design document with shortest path and connectivity algorithms, including time and space complexity.
+### Milestone 1 Contributions
 
-Final Individual Reflection:
+- Created and set up the team’s GitHub repository.
+- Implemented `CampusGraph` with an adjacency list and functions to add buildings and connections.
+- Implemented breadth-first search (BFS) to find reachable buildings and calculate distances.
+- Added graph display, building and connection counts, and degree calculations.
+- Implemented file loading for `buildings.txt` and `connections.txt`.
+- Created the initial 10-option menu and connected options 3, 4, and 5 to the graph module.
+- Added input validation for invalid menu choices, non-numeric input, and blank building names.
+- Tested graph operations, BFS, disconnected buildings, and invalid inputs.
+- Used Git branches and pull requests to integrate changes.
+
+### Final Project Contributions
+
+- Implemented BFS shortest path using a queue, visited flags, and parent tracking.
+- Reconstructed paths and handled ties based on neighbor insertion order.
+- Implemented the graph connectivity report, including highest-degree buildings, isolated buildings, and connected components.
+- Updated the final menu and integrated graph options 5, 6, 7, 8, and 17.
+- Added standalone tests for shortest paths, disconnected and empty graphs, and highest-degree ties.
+- Compiled and tested the integrated application on Windows and documented 20 successful cases in `test_results.txt`.
+- Updated the design document with the graph algorithms and their time and space complexity.
+- Added shortest path and connectivity in commit `378b97a` and integrated the final graph menu in `1e3c316`.
+
+### Final Individual Reflection
+
 During this project, I learned how to implement an undirected graph and use BFS for both reachability and shortest path calculations. I reviewed my teammates' header files and shared main.cpp to ensure that my graph functions integrated without interfering with their implementations. One issue I encountered was a compilation error caused by a missing include directory, which I resolved by adding the -Iinclude compiler flag. Testing different graph configurations helped me understand how parent tracking, disconnected components, and neighbor insertion order affect the results. I also gained practical experience using Git branches, commits, and pull requests to collaborate with my teammates.
 
-Member C: Jordan Robinson
+## Member C: Jordan Robinson
 
-Contributions:
-- Implemented the DepartmentTree general tree using dynamically sized
-  child lists and automatic memory management.
-- Added departments.txt loading with validation, line-numbered warnings,
-  and accepted/rejected summaries.
-- Implemented department insertion and case-insensitive search.
-- Added hierarchy display and preorder traversal.
-- Connected department loading and menu options 6-9 in main.cpp.
-- Added optional data-directory support.
-- Compiled and tested the combined code on CELL.
-- Recorded department test inputs, expected results, and actual results
-in test_results.txt.
+### Contributions
 
-Final handoff and repository evidence
+- Implemented the `DepartmentTree` general tree with dynamically sized child lists and automatic memory management.
+- Added `departments.txt` loading with validation, line-numbered warnings, and accepted and rejected record summaries.
+- Implemented department insertion, case-insensitive search, hierarchy display, and preorder traversal.
+- Connected department loading and Milestone 1 menu options 6–9 in `main.cpp`.
+- Added optional data-directory support and improved validation in the shared file loaders.
+- Implemented and integrated the department module in commits `b96acb5` and `f0f0fe7` and recorded Milestone 1 validation in `45fff23`.
+- Compiled the merged project on CELL, ran all 22 integration tests and the Valgrind memory check, and recorded the results in `test_results.txt` in commit `11e6b1c`.
 
-- Seokhyeon Jang added the first facility name and category searches,
-  category report, and facility tests in e18ad5c.
-- Deepsan Shrestha added shortest path and connectivity in 378b97a and
-  integrated the Final graph menu in 1e3c316. His reflection is above.
-- Jordan Robinson implemented and integrated the department module in
-  b96acb5 and f0f0fe7 and recorded Milestone 1 validation in 45fff23.
+### Final Individual Reflection
 
-Seokhyeon and Jordan: individual final reflections pending. Each member
-should write 3-5 sentences about what they built, what they personally
-reviewed, and a bug they found and fixed. The records above describe
-evidence in the existing history and the prepared patch.
+I built and integrated the DepartmentTree module, including department loading, insertion, search, and preorder traversal. While working on the shared file loaders, I fixed an issue where malformed connection records did not report their file and line number. I reviewed how Seokhyeon’s hash table rejects duplicate IDs and checked that behavior against test F08. I built the merged project on CELL and ran all 22 integration tests. I also ran Valgrind after adding a department and running postorder, and it reported zero errors and no memory left allocated.
 
-Documented teammate code review: pending confirmation. Record the reviewer,
-teammate module, date, finding, and resolution, or link to the actual PR
-review once it is available.
+## Documented Teammate Code Review
+
+Reviewer: Jordan Robinson  
+Module reviewed: Seokhyeon Jang’s facility hash table in `src/Hashtable.cpp`
+
+I checked how HashTable:addFacility handles a duplicate facility ID. It returns before inserting the duplicate or incrementing the collision counter, so the original entry is kept. This matches test F08 in `test_results.txt`, which rejected one duplicate and kept two entries with one collision. No change was needed for this behavior.
